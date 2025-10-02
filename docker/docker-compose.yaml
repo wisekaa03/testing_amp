@@ -1,0 +1,35 @@
+networks:
+  default:
+    driver: bridge
+  postgres:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
+
+volumes:
+  postgres:
+
+services:
+  postgres:
+    image: bitnami/postgresql:17
+    restart: "on-failure"
+    networks:
+      - postgres
+    environment:
+      POSTGRESQL_USER: postgres
+      POSTGRESQL_PASSWORD: 12345678
+      POSTGRESQL_POSTGRES_PASSWORD: 12345678
+      POSTGRESQL_DATABASE: amp
+      POSTGRESQL_INITDB_ARGS: "--data-checksums"
+      POSTGRESQL_TIMEZONE: "Europe/Moscow"
+      TZ: "Europe/Moscow"
+      PGTZ: "Europe/Moscow"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
